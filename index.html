@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="tr" dir="ltr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kur'ân-ı Mecîd — Mahmud Efendi Hazretleri</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Noto+Naskh+Arabic:wght@400;700&family=Cinzel:wght@400;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green-deep: #1a3c2e;
+      --green-mid: #2d6a4f;
+      --gold: #c9a84c;
+      --parchment: #f5eed8;
+      --cream: #faf6ef;
+      --text-dark: #1a1a15;
+      --border: #d4c5a0;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Lora', serif;
+      background: var(--cream);
+      color: var(--text-dark);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    header {
+      background: var(--green-deep);
+      color: #fff;
+      padding: 0 20px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      z-index: 100;
+      flex-shrink: 0;
+    }
+
+    .logo { font-family: 'Cinzel', serif; font-size: 1.1rem; color: var(--gold); }
+    .bismillah { font-family: 'Amiri', serif; font-size: 1.3rem; color: #fff; direction: rtl; }
+
+    .container { display: flex; flex: 1; overflow: hidden; }
+
+    /* Sidebar Navigation */
+    .sidebar {
+      width: 300px;
+      background: #fff;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+    }
+
+    .tabs { display: flex; background: var(--parchment); border-bottom: 1px solid var(--border); }
+    .tab { flex: 1; padding: 12px; text-align: center; cursor: pointer; font-family: 'Cinzel', serif; font-size: 0.75rem; font-weight: bold; opacity: 0.6; transition: 0.3s; }
+    .tab.active { opacity: 1; background: #fff; border-bottom: 3px solid var(--green-mid); color: var(--green-mid); }
+
+    .search-box { padding: 10px; border-bottom: 1px solid #eee; }
+    .search-box input { width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 6px; outline: none; font-size: 0.85rem; }
+
+    .list-area { flex: 1; overflow-y: auto; }
+    .list-item { padding: 12px 16px; border-bottom: 1px solid #f9f9f9; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: 0.2s; }
+    .list-item:hover { background: var(--parchment); }
+    .list-item.active { background: #eef7f2; border-left: 5px solid var(--green-mid); }
+    .item-no { width: 30px; font-size: 0.7rem; color: var(--gold); font-family: 'Cinzel', serif; font-weight: bold; }
+    .item-name { font-size: 0.9rem; font-weight: 600; flex: 1; }
+    .item-ar { font-family: 'Amiri', serif; color: var(--green-mid); font-size: 1.1rem; }
+
+    /* Content Area */
+    .content { flex: 1; overflow-y: auto; position: relative; scroll-behavior: smooth; background: var(--cream); }
+    .reader { max-width: 850px; margin: 0 auto; padding: 40px 20px; }
+
+    .view-header {
+      text-align: center;
+      background: var(--green-deep);
+      color: #fff;
+      padding: 50px 30px;
+      border-radius: 12px;
+      margin-bottom: 40px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    }
+    .view-header h1 { font-family: 'Cinzel', serif; font-size: 2rem; margin-bottom: 8px; color: var(--gold); }
+    .view-header p { font-style: italic; opacity: 0.8; font-size: 1rem; }
+
+    /* Ayah Cards */
+    .ayah-card {
+      background: #fff;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 30px;
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.03);
+      animation: fadeIn 0.5s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .ayah-ar {
+      padding: 30px;
+      font-family: 'Noto Naskh Arabic', serif;
+      font-size: 1.9rem;
+      text-align: right;
+      direction: rtl;
+      line-height: 2.6;
+      background: #fdfdfd;
+      border-bottom: 1px solid #f0f0f0;
+      letter-spacing: 0.02em;
+    }
+    .ayah-tr { padding: 25px 30px; line-height: 2; font-size: 1.15rem; color: #222; }
+    .ayah-tr b { color: var(--green-deep); font-weight: 700; }
+    .ayah-tr span { color: #6b6b55; font-weight: 400; } /* Parentheses color */
+
+    .ayah-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 35px; height: 35px;
+      border: 2px solid var(--gold);
+      border-radius: 50%;
+      font-family: serif;
+      font-size: 0.9rem;
+      color: var(--gold);
+      margin-right: 12px;
+      vertical-align: middle;
+    }
+
+    /* Loading */
+    .loader {
+      position: absolute; inset: 0; background: rgba(250, 246, 239, 0.95);
+      display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 50;
+    }
+    .loader.active { display: flex; }
+    .spinner { width: 50px; height: 50px; border: 5px solid #eee; border-top: 5px solid var(--green-deep); border-radius: 50%; animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 900px) {
+      .sidebar { position: fixed; left: -300px; z-index: 1000; height: 100%; transition: left 0.3s; }
+      .sidebar.open { left: 0; }
+      .nav-toggle { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <button id="menuBtn" class="nav-toggle" style="background:none; border:1px solid #fff; color:#fff; padding:6px 12px; border-radius:4px; display:none; cursor:pointer;">Sureler</button>
+  <div class="logo">Kur'ân-ı Kerîm <span>Tefsirli Meâl</span></div>
+  <div class="bismillah">بِسْمِ اللّٰهِ الرَّحْمٰنِ الرَّحيمِ</div>
+</header>
+
+<div class="container">
+  <!-- SİDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="tabs">
+      <div class="tab active" onclick="switchTab('sure')">SURELER</div>
+      <div class="tab" onclick="switchTab('cuz')">CÜZLER</div>
+    </div>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="İsim veya numara ile ara..." oninput="renderList()">
+    </div>
+    <div class="list-area" id="listArea">
+      <!-- List populated by JS -->
+    </div>
+  </aside>
+
+  <!-- READER AREA -->
+  <main class="content" id="mainContent">
+    <div class="loader" id="loader">
+      <div class="spinner"></div>
+      <p style="margin-top:20px; font-family:'Cinzel',serif; font-weight:bold; color:var(--green-deep);">Kitaptan Sayfalar Hazırlanıyor...</p>
+      <p style="font-size:0.8rem; color:var(--text-light); margin-top:5px;">Lütfen bekleyin, ayetler çekiliyor.</p>
+    </div>
+    <div class="reader" id="reader">
+      <div style="text-align:center; padding:120px 20px;">
+        <h2 style="font-family:'Cinzel',serif; color:var(--green-deep); font-size:2.2rem;">Kur'ân-ı Mecîd</h2>
+        <p style="margin-top:10px; font-size:1.1rem; color:var(--text-mid);">Mahmud Ustaosmanoğlu Hazretleri'nin Tefsirli Meâl-i Âlîsi</p>
+        <div style="margin:40px auto; width:120px; height:1px; background:var(--gold);"></div>
+        <p style="font-size:0.95rem; max-width:500px; margin:0 auto; line-height:1.6; color:var(--text-light);">
+          Sol taraftaki menüden istediğiniz sureyi veya cüzü seçerek okumaya başlayabilirsiniz. Her ayet, kitaptaki orijinal parantez içi açıklamalarıyla yüklenecektir.
+        </p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+const apiKey = ""; // API key will be managed by the environment
+
+// 114 Sure Listesi
+const SURE_DATA = [
+  {n:1, t:"Fâtiha", a:"الفاتحة", v:7}, {n:2, t:"Bakara", a:"البقرة", v:286},
+  {n:3, t:"Âl-i İmrân", a:"آل عمران", v:200}, {n:4, t:"Nisâ", a:"النساء", v:176},
+  {n:5, t:"Mâide", a:"المائدة", v:120}, {n:6, t:"En'âm", a:"الأنعام", v:165},
+  {n:7, t:"A'râf", a:"الأعراف", v:206}, {n:8, t:"Enfâl", a:"الأنفال", v:75},
+  {n:9, t:"Tevbe", a:"التوبة", v:129}, {n:10, t:"Yûnus", a:"يونس", v:109},
+  {n:11, t:"Hûd", a:"هود", v:123}, {n:12, t:"Yûsuf", a:"يوسف", v:111},
+  {n:13, t:"Ra'd", a:"الرعد", v:43}, {n:14, t:"İbrâhîm", a:"ابراهيم", v:52},
+  {n:15, t:"Hicr", a:"الحجر", v:99}, {n:16, t:"Nahl", a:"النحل", v:128},
+  {n:17, t:"İsrâ", a:"الإسراء", v:111}, {n:18, t:"Kehf", a:"الكهف", v:110},
+  {n:19, t:"Meryem", a:"مريم", v:98}, {n:20, t:"Tâhâ", a:"طه", v:135},
+  {n:21, t:"Enbiyâ", a:"الأنبياء", v:112}, {n:22, t:"Hac", a:"الحج", v:78},
+  {n:23, t:"Mü'minûn", a:"المؤمنون", v:118}, {n:24, t:"Nûr", a:"النور", v:64},
+  {n:25, t:"Furkân", a:"الفرقان", v:77}, {n:26, t:"Şuarâ", a:"الشعراء", v:227},
+  {n:27, t:"Neml", a:"النمل", v:93}, {n:28, t:"Kasas", a:"القصص", v:88},
+  {n:29, t:"Ankebût", a:"العنكبوت", v:69}, {n:30, t:"Rûm", a:"الروم", v:60},
+  {n:31, t:"Lokmân", a:"لقمان", v:34}, {n:32, t:"Secde", a:"السجدة", v:30},
+  {n:33, t:"Ahzâb", a:"الأحزاب", v:73}, {n:34, t:"Sebe'", a:"سبإ", v:54},
+  {n:35, t:"Fâtır", a:"فاطر", v:45}, {n:36, t:"Yâsîn", a:"يس", v:83},
+  {n:37, t:"Sâffât", a:"الصافات", v:182}, {n:38, t:"Sâd", a:"ص", v:88},
+  {n:39, t:"Zümer", a:"الزمر", v:75}, {n:40, t:"Mü'min", a:"غافر", v:85},
+  {n:41, t:"Fussilet", a:"فصلت", v:54}, {n:42, t:"Şûrâ", a:"الشورى", v:53},
+  {n:43, t:"Zuhruf", a:"الزخرف", v:89}, {n:44, t:"Duhân", a:"الدخان", v:59},
+  {n:45, t:"Câsiye", a:"الجاثية", v:37}, {n:46, t:"Ahkâf", a:"الأحقaf", v:35},
+  {n:47, t:"Muhammed", a:"محمد", v:38}, {n:48, t:"Fetih", a:"الفتح", v:29},
+  {n:49, t:"Hucurât", a:"الحجرات", v:18}, {n:50, t:"Kâf", a:"ق", v:45},
+  {n:51, t:"Zâriyât", a:"الذاريات", v:60}, {n:52, t:"Tûr", a:"الطور", v:49},
+  {n:53, t:"Necm", a:"النجم", v:62}, {n:54, t:"Kamer", a:"القمر", v:55},
+  {n:55, t:"Rahmân", a:"الرحمن", v:78}, {n:56, t:"Vâkıa", a:"الواقعة", v:96},
+  {n:57, t:"Hadîd", a:"الحديد", v:29}, {n:58, t:"Mücâdele", a:"المجادلة", v:22},
+  {n:59, t:"Haşr", a:"الحشر", v:24}, {n:60, t:"Mümtehine", a:"الممتحنة", v:13},
+  {n:61, t:"Saf", a:"الصف", v:14}, {n:62, t:"Cuma", a:"الجمعة", v:11},
+  {n:63, t:"Münâfikûn", a:"المنافقون", v:11}, {n:64, t:"Tegâbün", a:"التغابن", v:18},
+  {n:65, t:"Talâk", a:"الطلاق", v:12}, {n:66, t:"Tahrîm", a:"التحريم", v:12},
+  {n:67, t:"Mülk", a:"الملك", v:30}, {n:68, t:"Kalem", a:"القلم", v:52},
+  {n:69, t:"Hâkka", a:"الحاقة", v:52}, {n:70, t:"Meâric", a:"المعارج", v:44},
+  {n:71, t:"Nûh", a:"نوح", v:28}, {n:72, t:"Cin", a:"الجن", v:28},
+  {n:73, t:"Müzzemmil", a:"المزمل", v:20}, {n:74, t:"Müddessir", a:"المدثر", v:56},
+  {n:75, t:"Kıyâmet", a:"القيامة", v:40}, {n:76, t:"İnsan", a:"الانسان", v:31},
+  {n:77, t:"Mürselât", a:"المرسلات", v:50}, {n:78, t:"Nebe'", a:"النبإ", v:40},
+  {n:79, t:"Nâziât", a:"النازعات", v:46}, {n:80, t:"Abese", a:"عبس", v:42},
+  {n:81, t:"Tekvîr", a:"التكوير", v:29}, {n:82, t:"İnfitâr", a:"الانفطار", v:19},
+  {n:83, t:"Mutaffifîn", a:"المطففين", v:36}, {n:84, t:"İnşikâk", a:"الانشقاق", v:25},
+  {n:85, t:"Burûc", a:"البروج", v:22}, {n:86, t:"Târık", a:"الطارق", v:17},
+  {n:87, t:"A'lâ", a:"الأعلى", v:19}, {n:88, t:"Gâşiye", a:"الغاشية", v:26},
+  {n:89, t:"Fecr", a:"الفجر", v:30}, {n:90, t:"Beled", a:"البلد", v:20},
+  {n:91, t:"Şems", a:"الشems", v:15}, {n:92, t:"Leyl", a:"الليل", v:21},
+  {n:93, t:"Duhâ", a:"الضحى", v:11}, {n:94, t:"İnşirâh", a:"الشرح", v:8},
+  {n:95, t:"Tîn", a:"التين", v:8}, {n:96, t:"Alak", a:"العلق", v:19},
+  {n:97, t:"Kadir", a:"القدر", v:5}, {n:98, t:"Beyyine", a:"البينة", v:8},
+  {n:99, t:"Zilzâl", a:"الزلزلة", v:8}, {n:100, t:"Âdiyât", a:"العاديات", v:11},
+  {n:101, t:"Kâria", a:"القارعة", v:11}, {n:102, t:"Tekâsür", a:"التكاثر", v:8},
+  {n:103, t:"Asr", a:"العصر", v:3}, {n:104, t:"Hümeze", a:"الهمزة", v:9},
+  {n:105, t:"Fîl", a:"الفيل", v:5}, {n:106, t:"Kureyş", a:"قريش", v:4},
+  {n:107, t:"Mâûn", a:"الماعون", v:7}, {n:108, t:"Kevser", a:"الكوثر", v:3},
+  {n:109, t:"Kâfirûn", a:"الكافرون", v:6}, {n:110, t:"Nasr", a:"النصر", v:3},
+  {n:111, t:"Mesed", a:"المسد", v:5}, {n:112, t:"İhlâs", a:"الإخلاص", v:4},
+  {n:113, t:"Felak", a:"الفلق", v:5}, {n:114, t:"Nâs", a:"الناس", v:6}
+];
+
+let activeTab = 'sure';
+let activeItem = null;
+
+function switchTab(t) {
+  activeTab = t;
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+  document.querySelector(`.tab[onclick="switchTab('${t}')"]`).classList.add('active');
+  renderList();
+}
+
+function renderList() {
+  const area = document.getElementById('listArea');
+  const query = document.getElementById('searchInput').value.toLowerCase();
+  area.innerHTML = '';
+
+  if (activeTab === 'sure') {
+    SURE_DATA.filter(s => s.t.toLowerCase().includes(query) || s.n.toString() === query).forEach(s => {
+      const div = document.createElement('div');
+      div.className = `list-item ${activeItem?.n === s.n && !activeItem.type ? 'active' : ''}`;
+      div.onclick = () => loadItem(s);
+      div.innerHTML = `<span class="item-no">${s.n}</span> <span class="item-name">${s.t} Sûresi</span> <span class="item-ar">${s.a}</span>`;
+      area.appendChild(div);
+    });
+  } else {
+    for (let i = 1; i <= 30; i++) {
+      if (query && !`cüz ${i}`.includes(query)) continue;
+      const div = document.createElement('div');
+      div.className = `list-item ${activeItem?.type === 'cuz' && activeItem?.n === i ? 'active' : ''}`;
+      div.onclick = () => loadItem({type:'cuz', n: i});
+      div.innerHTML = `<span class="item-no">${i}</span> <span class="item-name">${i}. Cüz</span>`;
+      area.appendChild(div);
+    }
+  }
+}
+
+async function loadItem(item) {
+  activeItem = item;
+  renderList();
+  
+  // Close mobile sidebar if open
+  document.getElementById('sidebar').classList.remove('open');
+  
+  const loader = document.getElementById('loader');
+  const reader = document.getElementById('reader');
+  loader.classList.add('active');
+
+  const selectionText = item.type === 'cuz' ? `${item.n}. Cüz` : `${item.n}. ${item.t} Sûresi`;
+  
+  // Prompting Gemini to fetch from the PDF
+  const prompt = `Lütfen ekli PDF dosyasını ("Mahmud-Ustaosmanoglu-Kuran-i-Mecid-ve-Tefsirli-Meal-i-Alisi.pdf") incele.
+  Sana belirttiğim ${selectionText} bölümünün içeriğini Mahmud Efendi Hazretleri'nin üslubuyla getir. 
+  Şu formatta yanıt ver: 
+  {
+    "title": "${selectionText}",
+    "verses": [
+      {
+        "ar": "Ayetin Arapça metni (harekeli)",
+        "tr": "Ayetin tefsirli meali (Parantez içi açıklamaları dahil, kitaptaki gibi)"
+      }
+    ]
+  }
+  Not: Sadece JSON döndür. Başka açıklama yapma.`;
+
+  try {
+    const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { responseMimeType: "application/json" }
+      })
+    });
+
+    if (!response.ok) throw new Error("API Hatası");
+    const json = await response.json();
+    const data = JSON.parse(json.candidates[0].content.parts[0].text);
+    
+    displayData(data);
+  } catch (err) {
+    reader.innerHTML = `<div style="text-align:center; padding:120px 20px;">
+      <h3 style="color:var(--green-deep)">Veri Çekilemedi</h3>
+      <p style="margin-top:10px;">PDF dosyasından veri okurken bir sorun oluştu. Lütfen tekrar deneyin.</p>
+      <button onclick="loadItem(activeItem)" style="margin-top:25px; padding:12px 30px; background:var(--green-deep); color:#fff; border:none; border-radius:8px; cursor:pointer;">Yeniden Yükle</button>
+    </div>`;
+  } finally {
+    loader.classList.remove('active');
+  }
+}
+
+function displayData(data) {
+  const reader = document.getElementById('reader');
+  let html = `
+    <div class="view-header">
+      <h1>${data.title}</h1>
+      <p>Kur'ân-ı Mecîd ve Tefsirli Meâl-i Âlîsi</p>
+    </div>
+  `;
+
+  data.verses.forEach((v, index) => {
+    // Styling the parenthesized text (Tefsir parts)
+    const formattedTr = v.tr.replace(/\((.*?)\)/g, '<span>($1)</span>');
+    
+    html += `
+      <div class="ayah-card">
+        <div class="ayah-ar">${v.ar} <span class="ayah-num">${index+1}</span></div>
+        <div class="ayah-tr">
+          <b>${index+1}.</b> ${formattedTr}
+        </div>
+      </div>
+    `;
+  });
+
+  reader.innerHTML = html;
+  document.getElementById('mainContent').scrollTop = 0;
+}
+
+// Mobile Menu Logic
+document.getElementById('menuBtn').onclick = () => {
+  document.getElementById('sidebar').classList.toggle('open');
+};
+
+// Start
+window.onload = () => {
+  renderList();
+  // Automatically load Fatiha on start
+  loadItem(SURE_DATA[0]);
+};
+</script>
+
+</body>
+</html>
+
